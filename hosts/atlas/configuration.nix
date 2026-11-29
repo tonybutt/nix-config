@@ -17,6 +17,13 @@
   boot.resumeDevice = "/dev/mapper/crypted";
   boot.kernelParams = [ "resume_offset=533760" ];
 
+  # Unlock the LUKS root with an enrolled FIDO2 key (systemd-cryptenroll),
+  # falling back to the passphrase prompt when no key answers within 15 s.
+  boot.initrd.luks.devices.crypted.crypttabExtraOpts = [
+    "fido2-device=auto"
+    "token-timeout=15"
+  ];
+
   # Build aarch64 closures (Raspberry Pi kiosk image) via QEMU emulation
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
