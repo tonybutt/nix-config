@@ -226,6 +226,20 @@ in
               name = "stylix";
               text = stylixCss;
             }
+            {
+              # Notes with `cssclasses: [wide-note]` (the cos Dashboard) use the
+              # full pane width instead of the readable line length.
+              name = "wide-note";
+              text = ''
+                .wide-note {
+                  --file-line-width: 100%;
+                }
+                .wide-note .markdown-preview-sizer,
+                .wide-note .cm-sizer {
+                  max-width: none;
+                }
+              '';
+            }
           ];
           communityPlugins = projectsPlugins;
         };
