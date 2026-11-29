@@ -9,6 +9,8 @@
   programs = {
     shellcheck.enable = true;
     shfmt.enable = true;
+    # treefmt-nix stopped defaulting this to 2; keep the existing style.
+    shfmt.indent_size = 2;
     # Currently, goimports is not working in treefmt, awaiting a fix
     # goimports.enable = true;
     deadnix.enable = true;
