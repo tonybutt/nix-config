@@ -4,7 +4,7 @@ let
     name = "launch-webapp";
 
     runtimeInputs = with pkgs; [
-      chromium
+      brave
     ];
 
     text = builtins.readFile ./launch-webapp;
