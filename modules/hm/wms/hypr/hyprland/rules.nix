@@ -10,12 +10,10 @@ let
   inherit (lib.generators) mkLuaInline;
 
   term = lib.getExe pkgs.ghostty;
-  # Monitor scratchpad: btop for the system plus amdgpu_top for per-GPU
-  # detail — mainly to watch the Navi 33 while the session offloads to it.
-  monitors = pkgs.writeShellScript "monitor-scratchpad" ''
-    ${term} -e ${lib.getExe pkgs.btop} &
-    exec ${term} -e ${lib.getExe pkgs.amdgpu_top}
-  '';
+  # Monitor scratchpad: btop only. amdgpu_top was dropped because, left
+  # open in the scratchpad for days, it burned ~half a core polling and
+  # kept the dGPU from idling.
+  monitors = "${term} -e ${lib.getExe pkgs.btop}";
 in
 {
   config = mkIf cfg.enable {
