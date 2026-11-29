@@ -23,6 +23,15 @@ in
   };
 
   config = mkIf cfg.enable {
+    # Pre-tick the share picker's "Allow a restore token" box so apps
+    # that request persistence reuse the last selection instead of
+    # prompting again on every (or every second) share request.
+    xdg.configFile."hypr/xdph.conf".text = ''
+      screencopy {
+        allow_token_by_default = true
+      }
+    '';
+
     wayland.windowManager.hyprland = {
       enable = true;
       # Hyprland 0.56+ resolves only ~/.config/hypr/hyprland.lua; the
