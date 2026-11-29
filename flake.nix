@@ -127,7 +127,6 @@
         overlays = [
           (import ./overlays/brave-no-hw-encode.nix)
           (import ./overlays/brave-endpoint-verification.nix)
-          (import ./overlays/brave-render-node.nix)
         ];
       };
       user = {
