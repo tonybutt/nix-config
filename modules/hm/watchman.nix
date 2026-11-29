@@ -68,6 +68,7 @@ in
         ignored_authors = [ "renovate-bot" ];
         rfd_repo = "grail/rfd";
         stale_days = 14;
+        lgtm_image_url = "https://code.grail.tiberius.com/attachments/def02d24-2f31-45c3-b071-ab4261bf60f1";
         repos = [
           {
             name = "grail/home";
