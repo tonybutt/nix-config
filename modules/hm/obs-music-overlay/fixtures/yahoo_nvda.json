@@ -1,0 +1,16 @@
+{
+  "chart": {
+    "result": [
+      {
+        "meta": {
+          "symbol": "NVDA",
+          "currency": "USD",
+          "regularMarketPrice": 150.74,
+          "chartPreviousClose": 150.49,
+          "regularMarketTime": 1796065726
+        }
+      }
+    ],
+    "error": null
+  }
+}

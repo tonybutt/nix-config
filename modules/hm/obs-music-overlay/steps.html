@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Steps</title>
+    <style>
+      :root { --ok:@ok@; --accent:@accent@; --bg:@bg@; --fg:@fg@; }
+      html, body {
+        background: transparent;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      body {
+        box-sizing: border-box;
+        width: 300px;
+        height: 130px;
+        padding: 8px;
+      }
+      .card {
+        box-sizing: border-box;
+        width: 284px;
+        padding: 8px 16px;
+        border-radius: 24px;
+        background: var(--bg);
+        color: var(--fg);
+        opacity: 0;
+        transition: opacity 300ms;
+      }
+      .card.on {
+        opacity: 1;
+      }
+      .row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .count {
+        font-size: 26px;
+        font-variant-numeric: tabular-nums;
+      }
+      .goal {
+        font-size: 16px;
+        opacity: 0.6;
+        font-variant-numeric: tabular-nums;
+      }
+      .goal:empty {
+        display: none;
+      }
+      .track {
+        margin-top: 4px;
+        height: 6px;
+        border-radius: 3px;
+        overflow: hidden;
+        background: rgba(128, 128, 128, 0.3);
+      }
+      .bar {
+        height: 100%;
+        width: 0;
+        border-radius: 3px;
+        background: var(--accent);
+        transition: width 600ms ease-out;
+      }
+      .list {
+        margin-top: 6px;
+        font-size: 15px;
+      }
+      .list:empty {
+        display: none;
+      }
+      .item {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar.done {
+        background: var(--ok);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="card" class="card">
+      <div class="row">
+        <span>👟</span><span id="count" class="count"></span
+        ><span id="goal" class="goal"></span>
+      </div>
+      <div class="track"><div id="bar" class="bar"></div></div>
+      <div id="list" class="list"></div>
+    </div>
+    <script>
+      const card = document.getElementById("card");
+      const count = document.getElementById("count");
+      const goal = document.getElementById("goal");
+      const bar = document.getElementById("bar");
+      const list = document.getElementById("list");
+
+      const KINDS = {
+        running: ["🏃", "Run"],
+        trail_running: ["🏃", "Trail Run"],
+        treadmill_running: ["🏃", "Treadmill"],
+        walking: ["🚶", "Walk"],
+        hiking: ["🥾", "Hike"],
+        cycling: ["🚴", "Ride"],
+        road_biking: ["🚴", "Ride"],
+        mountain_biking: ["🚴", "Ride"],
+        indoor_cycling: ["🚴", "Ride"],
+        lap_swimming: ["🏊", "Swim"],
+        open_water_swimming: ["🏊", "Swim"],
+        strength_training: ["🏋", "Strength"],
+        yoga: ["🧘", "Yoga"],
+      };
+
+      function title(kind) {
+        return String(kind)
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      function label(a) {
+        const k = Object.hasOwn(KINDS, a.kind)
+          ? KINDS[a.kind]
+          : ["🏅", title(a.kind)];
+        const miles =
+          Number.isFinite(a.meters) && a.meters > 0
+            ? " " + (a.meters / 1609.344).toFixed(1) + " mi"
+            : "";
+        return k[0] + " " + k[1] + miles;
+      }
+
+      let shown = "";
+
+      function renderActivities(acts) {
+        const rows = (Array.isArray(acts) ? acts : []).slice(0, 3);
+        const key = JSON.stringify(rows);
+        if (key === shown) return;
+        shown = key;
+        list.replaceChildren(
+          ...rows.map((a) => {
+            const d = document.createElement("div");
+            d.className = "item";
+            d.textContent = label(a);
+            return d;
+          }),
+        );
+      }
+
+      function render(s) {
+        const t = s.steps;
+        const ok = t && Number.isFinite(t.steps) && Number.isFinite(t.goal);
+        card.classList.toggle("on", !!ok);
+        if (!ok) return;
+        const pct = t.goal > 0 ? Math.min(t.steps / t.goal, 1) * 100 : 0;
+        count.textContent = t.steps.toLocaleString("en-US");
+        goal.textContent =
+          t.goal > 0 ? " / " + t.goal.toLocaleString("en-US") : "";
+        bar.style.width = pct + "%";
+        bar.classList.toggle("done", t.goal > 0 && t.steps >= t.goal);
+        renderActivities(t.activities);
+      }
+
+      let requested = 0;
+      let applied = 0;
+
+      async function poll() {
+        const id = ++requested;
+        try {
+          const r = await fetch("state.json", { cache: "no-store" });
+          if (!r.ok) throw new Error(r.status);
+          const s = await r.json();
+          if (id < applied) return;
+          applied = id;
+          render(s);
+        } catch (e) {
+          card.classList.remove("on");
+        }
+      }
+
+      poll();
+      setInterval(poll, 1000);
+    </script>
+  </body>
+</html>

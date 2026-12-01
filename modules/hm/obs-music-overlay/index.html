@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Music overlay</title>
+    <style>
+      @property --level {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: transparent;
+      }
+      :root { --ok:@ok@; --warn:@warn@; --bad:@bad@; --bg:@bg@; --fg:@fg@; }
+      html, body {
+        background: transparent;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      body {
+        box-sizing: border-box;
+        width: 420px;
+        height: 110px;
+        padding: 9px 10px;
+      }
+      #pill {
+        --level: var(--fg);
+        box-sizing: border-box;
+        width: 400px;
+        height: 92px;
+        border-radius: 30px;
+        background: var(--bg);
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 18px;
+        transition:
+          --level 400ms,
+          opacity 300ms;
+      }
+      #pill.low {
+        --level: var(--ok);
+        animation: breathe 3s ease-in-out infinite;
+      }
+      #pill.mid {
+        --level: var(--warn);
+        animation: breathe 3s ease-in-out infinite;
+      }
+      #pill.high {
+        --level: var(--bad);
+        animation: attention 1.2s ease-in-out infinite;
+      }
+      #pill.off {
+        --level: var(--fg);
+      }
+      #pill.pop.off {
+        animation: pop 250ms ease-out;
+      }
+      #pill.pop.low {
+        animation:
+          pop 250ms ease-out,
+          breathe 3s ease-in-out infinite;
+      }
+      #pill.pop.mid {
+        animation:
+          pop 250ms ease-out,
+          breathe 3s ease-in-out infinite;
+      }
+      #pill.pop.high {
+        animation:
+          pop 250ms ease-out,
+          attention 1.2s ease-in-out infinite;
+      }
+      #pill.stale {
+        opacity: 0.5;
+      }
+      #pill.stale, #pill.stale *, #pill.stale *::after {
+        animation-play-state: paused !important;
+      }
+      .slot {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        width: 28px;
+        height: 28px;
+      }
+      .slot.has-art {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .cover {
+        display: none;
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+      }
+      .slot.has-art .cover {
+        display: block;
+      }
+      .slot.has-art .eq {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: 18px;
+        box-sizing: border-box;
+        padding: 3px 14px;
+        background: color-mix(in srgb, var(--bg) 80%, transparent);
+      }
+      .eq {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 28px;
+        height: 28px;
+        flex: none;
+      }
+      .eq span {
+        display: block;
+        width: 4px;
+        height: 100%;
+        border-radius: 2px;
+        background: var(--level);
+        transform: scaleY(0.2);
+      }
+      #pill.low .eq span,
+      #pill.mid .eq span,
+      #pill.high .eq span {
+        animation: bounce 0.9s ease-in-out infinite;
+      }
+      #pill.low .eq span {
+        animation-duration: 1.2s;
+      }
+      #pill.mid .eq span {
+        animation-duration: 0.9s;
+      }
+      #pill.high .eq span {
+        animation-duration: 0.6s;
+      }
+      .eq span:nth-child(2) {
+        animation-delay: -0.3s;
+      }
+      .eq span:nth-child(3) {
+        animation-delay: -0.6s;
+      }
+      .eq span:nth-child(4) {
+        animation-delay: -0.15s;
+      }
+      #pill.off .eq span {
+        animation: none;
+        transform: scaleY(0.2);
+        opacity: 0.4;
+      }
+      #main {
+        flex: 1;
+        min-width: 0;
+      }
+      .catjam {
+        display: none;
+        flex: none;
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+      #pill.catjam-on .catjam {
+        display: block;
+      }
+      #track {
+        height: 8px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--fg) 15%, transparent);
+        overflow: hidden;
+      }
+      #meter {
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        width: 0%;
+        background: var(--level);
+        transition: width 400ms ease-out;
+      }
+      #meter::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(
+          90deg,
+          transparent,
+          color-mix(in srgb, var(--fg) 55%, transparent),
+          transparent
+        );
+      }
+      #pill.low #meter::after,
+      #pill.mid #meter::after,
+      #pill.high #meter::after {
+        opacity: 1;
+        animation: sheen 2.5s linear infinite;
+      }
+      #text {
+        margin-top: 6px;
+        font-size: 16px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: opacity 150ms;
+      }
+      #text.fading {
+        opacity: 0;
+      }
+      .song {
+        display: none;
+        margin-top: 3px;
+        font-size: 13px;
+        line-height: 16px;
+        white-space: nowrap;
+        overflow: hidden;
+        color: color-mix(in srgb, var(--fg) 75%, transparent);
+      }
+      #pill.song-on .song {
+        display: block;
+      }
+      .song-in {
+        display: inline-block;
+        transition: opacity 150ms;
+      }
+      .song-in.fading {
+        opacity: 0;
+      }
+      .song-in.scroll {
+        animation: marquee var(--dur) ease-in-out infinite alternate;
+      }
+      .face {
+        flex: none;
+        white-space: nowrap;
+        font-size: 18px;
+        line-height: 1;
+        color: var(--level);
+        font-family: "Noto Sans CJK JP", system-ui, sans-serif;
+        transition: opacity 150ms;
+      }
+      .face.fading {
+        opacity: 0;
+      }
+      #pill.low .face,
+      #pill.mid .face {
+        animation: bob 1.6s ease-in-out infinite;
+      }
+      #pill.high .face {
+        animation: wiggle 0.6s ease-in-out infinite;
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: scaleY(0.25);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(-2px);
+        }
+        50% {
+          transform: translateY(2px);
+        }
+      }
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: rotate(-6deg);
+        }
+        50% {
+          transform: rotate(6deg);
+        }
+      }
+      @keyframes marquee {
+        0%,
+        15% {
+          transform: translateX(0);
+        }
+        85%,
+        100% {
+          transform: translateX(calc(-1 * var(--shift)));
+        }
+      }
+      @keyframes sheen {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(100%);
+        }
+      }
+      @keyframes breathe {
+        0%,
+        100% {
+          box-shadow: 0 0 8px color-mix(in srgb, var(--level) 25%, transparent);
+        }
+        50% {
+          box-shadow: 0 0 8px 2px
+            color-mix(in srgb, var(--level) 45%, transparent);
+        }
+      }
+      @keyframes attention {
+        0%,
+        100% {
+          scale: 1;
+          box-shadow: 0 0 6px 1px
+            color-mix(in srgb, var(--level) 45%, transparent);
+        }
+        50% {
+          scale: 1.03;
+          box-shadow: 0 0 8px 2px
+            color-mix(in srgb, var(--level) 75%, transparent);
+        }
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::after {
+          animation: none !important;
+        }
+        .catjam { display: none !important; }
+        .song-in {
+          display: block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pill" class="off">
+      <div id="slot" class="slot">
+        <img id="cover" class="cover" alt="" />
+        <div class="eq">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div id="main">
+        <div id="track"><div id="meter"></div></div>
+        <div id="text"></div>
+        <div id="song" class="song">
+          <span id="songin" class="song-in"></span>
+        </div>
+      </div>
+      <img
+        id="catjam"
+        class="catjam"
+        alt=""
+        src="https://cdn.betterttv.net/emote/5f1b0186cf6d2144653d2970/2x"
+      />
+      <div id="face" class="face"></div>
+    </div>
+    <script>
+      const pill = document.getElementById("pill");
+      const meter = document.getElementById("meter");
+      const text = document.getElementById("text");
+      const face = document.getElementById("face");
+      const slot = document.getElementById("slot");
+      const cover = document.getElementById("cover");
+      const song = document.getElementById("song");
+      const songIn = document.getElementById("songin");
+      let shownSong = null;
+      let shownArt = null;
+      let shownLevel = null;
+      let shownText = null;
+      let shownFace = null;
+
+      function message(level, n) {
+        if (level === "low") return "Music " + n + "%, I can hear you";
+        if (level === "mid") return "Music " + n + "%, speak up";
+        if (level === "high") return "Music " + n + "%, ping me in chat";
+        return "No music, I can hear you";
+      }
+
+      const FACES = {
+        off: ["(＾▽＾)ノ", "(・ω・)ノ", "( ˘▽˘)っ", "(◕‿◕)"],
+        low: ["♪(´ε｀ )", "(￣▽￣)ノ♪", "ヾ(＾∇＾)", "(◕‿◕)♪"],
+        mid: ["(・_・;)", "(°ロ°) !", "(⊙_⊙;)", "(；￣Д￣)"],
+        high: ["(╯°□°)╯", "ヽ(°〇°)ﾉ", "(ノ°益°)ノ", "(⊙△⊙)!!"],
+      };
+
+      const fadeTimers = new Map();
+
+      function fadeTo(el, next, done) {
+        clearTimeout(fadeTimers.get(el));
+        el.classList.add("fading");
+        fadeTimers.set(
+          el,
+          setTimeout(() => {
+            el.textContent = next;
+            el.classList.remove("fading");
+            if (done) done();
+          }, 150),
+        );
+      }
+
+      function setText(next) {
+        if (next === shownText) return;
+        const first = shownText === null;
+        shownText = next;
+        if (first) text.textContent = next;
+        else fadeTo(text, next);
+      }
+
+      function fitSong() {
+        songIn.classList.remove("scroll");
+        const over = songIn.scrollWidth - song.clientWidth;
+        if (over <= 1) return;
+        songIn.style.setProperty("--shift", over + "px");
+        songIn.style.setProperty("--dur", over / 40 / 0.7 + "s");
+        songIn.classList.add("scroll");
+      }
+
+      function setSong(next) {
+        if (next === shownSong) return;
+        const direct = shownSong === null || next === null;
+        shownSong = next;
+        pill.classList.toggle("song-on", next !== null);
+        if (direct) {
+          clearTimeout(fadeTimers.get(songIn));
+          songIn.classList.remove("fading");
+          songIn.textContent = next === null ? "" : next;
+          fitSong();
+        } else {
+          fadeTo(songIn, next, fitSong);
+        }
+      }
+
+      function setArt(path) {
+        if (path === shownArt) return;
+        shownArt = path;
+        if (path === null) {
+          slot.classList.remove("has-art");
+          cover.removeAttribute("src");
+        } else {
+          cover.src = path;
+          slot.classList.add("has-art");
+        }
+      }
+
+      cover.onerror = () => slot.classList.remove("has-art");
+
+      function pickFace(level) {
+        const pool = FACES[level].filter((f) => f !== shownFace);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      let faceTimer = null;
+
+      function setFace(level) {
+        clearTimeout(faceTimer);
+        faceTimer = setTimeout(() => setFace(shownLevel), 8000);
+        const first = shownFace === null;
+        shownFace = pickFace(level);
+        if (first) face.textContent = shownFace;
+        else fadeTo(face, shownFace);
+      }
+
+      function setLevel(level) {
+        if (level === shownLevel) return;
+        pill.classList.remove("off", "low", "mid", "high");
+        pill.classList.add(level);
+        if (shownLevel !== null) {
+          pill.classList.remove("pop");
+          void pill.offsetWidth;
+          pill.classList.add("pop");
+        }
+        shownLevel = level;
+        setFace(level);
+      }
+
+      function render(s) {
+        const level = ["low", "mid", "high"].includes(s.level)
+          ? s.level
+          : "off";
+        const n = Math.max(0, Math.min(100, Math.round(Number(s.volume) || 0)));
+        setLevel(level);
+        meter.style.width = (level === "off" ? 0 : n) + "%";
+        setText(message(level, n));
+        const shown = level !== "off" && s.track && s.track.title;
+        setSong(
+          shown
+            ? s.track.artist
+              ? s.track.title + " — " + s.track.artist
+              : s.track.title
+            : null,
+        );
+        setArt(shown && s.track.art ? s.track.art : null);
+        pill.classList.toggle("catjam-on", s.catjam === true);
+      }
+
+      let requested = 0;
+      let applied = 0;
+
+      async function poll() {
+        const id = ++requested;
+        try {
+          const r = await fetch("state.json", { cache: "no-store" });
+          if (!r.ok) throw new Error(r.status);
+          const s = await r.json();
+          if (id < applied) return;
+          applied = id;
+          render(s);
+          pill.classList.remove("stale");
+        } catch (e) {
+          pill.classList.add("stale");
+          pill.classList.remove("catjam-on");
+        }
+      }
+
+      render({ level: "off", volume: 0 });
+      poll();
+      setInterval(poll, 1000);
+    </script>
+  </body>
+</html>

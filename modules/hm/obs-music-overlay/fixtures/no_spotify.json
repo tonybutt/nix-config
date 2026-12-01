@@ -1,0 +1,21 @@
+[
+  {
+    "type": "PipeWire:Interface:Metadata",
+    "props": { "metadata.name": "default" },
+    "metadata": [
+      {
+        "subject": 0,
+        "key": "default.audio.sink",
+        "type": "Spa:String:JSON",
+        "value": { "name": "alsa_output.x" }
+      }
+    ]
+  },
+  {
+    "type": "PipeWire:Interface:Node",
+    "info": {
+      "props": { "node.name": "alsa_output.x", "media.class": "Audio/Sink" },
+      "params": { "Props": [{ "mute": false, "channelVolumes": [1.0, 1.0] }] }
+    }
+  }
+]

@@ -43,3 +43,9 @@ Thumbs.db
 # Node (for any tooling)
 node_modules/
 docs/superpowers
+
+# Build and cache output for in-repo packages (Rust crates, Python helpers)
+.superlite/
+target/
+__pycache__/
+*.pyc

@@ -1,0 +1,22 @@
+{
+  "type": "a{sv}",
+  "data": {
+    "mpris:trackid": {
+      "type": "o",
+      "data": "/com/spotify/track/2a1CAqE1yW5OJmyG8xZbAE"
+    },
+    "mpris:length": { "type": "t", "data": 186000000 },
+    "mpris:artUrl": {
+      "type": "s",
+      "data": "https://i.scdn.co/image/ab67616d0000b27339318421968d1eaf707c5376"
+    },
+    "xesam:album": { "type": "s", "data": "Jaka Jaan" },
+    "xesam:albumArtist": { "type": "as", "data": ["Zedd"] },
+    "xesam:artist": { "type": "as", "data": ["Zedd"] },
+    "xesam:title": { "type": "s", "data": "Jaka Jaan" },
+    "xesam:url": {
+      "type": "s",
+      "data": "https://open.spotify.com/track/2a1CAqE1yW5OJmyG8xZbAE"
+    }
+  }
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Jam card</title>
+    <style>
+      :root { --ok:@ok@; --bg:@bg@; --fg:@fg@; }
+      html, body {
+        background: transparent;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      body {
+        box-sizing: border-box;
+        width: 220px;
+        height: 260px;
+        padding: 8px;
+      }
+      .card {
+        box-sizing: border-box;
+        width: 204px;
+        height: 244px;
+        border-radius: 20px;
+        background: var(--bg);
+        color: var(--fg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+        opacity: 0;
+        transition: opacity 300ms;
+      }
+      .card.gone {
+        display: none;
+      }
+      .card.on {
+        opacity: 1;
+      }
+      .card.on.pop {
+        animation: pop 250ms ease-out;
+      }
+      .card.on.stale {
+        opacity: 0.5;
+      }
+      .card.stale,
+      .card.stale * {
+        animation-play-state: paused !important;
+      }
+      .tile {
+        box-sizing: border-box;
+        width: 192px;
+        height: 192px;
+        padding: 6px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--fg) 0%, white);
+      }
+      .qr {
+        display: block;
+        width: 180px;
+        height: 180px;
+        image-rendering: pixelated;
+      }
+      .label {
+        margin-top: 8px;
+        font-size: 15px;
+        line-height: 20px;
+        white-space: nowrap;
+      }
+      .face {
+        margin-left: 6px;
+        color: var(--ok);
+        font-family: "Noto Sans CJK JP", system-ui, sans-serif;
+        transition: opacity 150ms;
+      }
+      .face.fading {
+        opacity: 0;
+      }
+      @keyframes pop {
+        0% {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        60% {
+          opacity: 1;
+          transform: scale(1.05);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="card" class="card gone">
+      <div class="tile"><img id="qr" class="qr" alt="" /></div>
+      <div class="label">Join my Jam<span id="face" class="face"></span></div>
+    </div>
+    <script>
+      const card = document.getElementById("card");
+      const qr = document.getElementById("qr");
+      const face = document.getElementById("face");
+      let shownJam = null;
+      let shownSrc = null;
+      let shownFace = null;
+      let goneTimer = null;
+
+      const FACES = ["♪(´ε｀ )", "(￣▽￣)ノ♪", "ヾ(＾∇＾)", "(◕‿◕)♪"];
+
+      let fadeTimer = null;
+
+      function fadeFace(next) {
+        clearTimeout(fadeTimer);
+        face.classList.add("fading");
+        fadeTimer = setTimeout(() => {
+          face.textContent = next;
+          face.classList.remove("fading");
+        }, 150);
+      }
+
+      let faceTimer = null;
+
+      function setFace() {
+        clearTimeout(faceTimer);
+        faceTimer = setTimeout(setFace, 8000);
+        const pool = FACES.filter((f) => f !== shownFace);
+        const first = shownFace === null;
+        shownFace = pool[Math.floor(Math.random() * pool.length)];
+        if (first) face.textContent = shownFace;
+        else fadeFace(shownFace);
+      }
+
+      function show(version) {
+        clearTimeout(goneTimer);
+        if (card.classList.contains("gone")) {
+          card.classList.remove("gone");
+          void card.offsetWidth;
+          card.classList.remove("pop");
+          void card.offsetWidth;
+          card.classList.add("pop");
+        }
+        card.classList.add("on");
+        if (version !== shownSrc) {
+          shownSrc = version;
+          qr.src = "jam.svg?v=" + version;
+        }
+      }
+
+      function hide() {
+        card.classList.remove("on", "pop");
+        clearTimeout(goneTimer);
+        goneTimer = setTimeout(() => card.classList.add("gone"), 300);
+      }
+
+      function render(s) {
+        const jam = typeof s.jam === "string" && s.jam !== "" ? s.jam : null;
+        if (jam === shownJam) return;
+        if (jam === null) hide();
+        else show(jam);
+        shownJam = jam;
+      }
+
+      let requested = 0;
+      let applied = 0;
+
+      async function poll() {
+        const id = ++requested;
+        try {
+          const r = await fetch("state.json", { cache: "no-store" });
+          if (!r.ok) throw new Error(r.status);
+          const s = await r.json();
+          if (id < applied) return;
+          applied = id;
+          render(s);
+          card.classList.remove("stale");
+        } catch (e) {
+          card.classList.add("stale");
+        }
+      }
+
+      setFace();
+      poll();
+      setInterval(poll, 1000);
+    </script>
+  </body>
+</html>

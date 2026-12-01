@@ -22,6 +22,7 @@ in
     ./slack-gov.nix
     ./watchman.nix
     ./cos.nix
+    ./obs-music-overlay
     ../stylix
   ];
   config = {

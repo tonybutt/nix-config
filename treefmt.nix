@@ -5,6 +5,9 @@
     "CODEOWNERS"
     ".envrc"
     "**/*.encrypted"
+    # @token@ templates substituted at build time; prettier splits the tokens.
+    "modules/hm/obs-music-overlay/*.html"
+    "**/target/**"
   ];
   programs = {
     shellcheck.enable = true;

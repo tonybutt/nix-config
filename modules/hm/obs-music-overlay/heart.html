@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Heart rate</title>
+    <style>
+      :root { --bad:@bad@; --bg:@bg@; --fg:@fg@; }
+      html, body {
+        background: transparent;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      body {
+        box-sizing: border-box;
+        width: 200px;
+        height: 70px;
+        padding: 8px;
+      }
+      .card {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 24px;
+        background: var(--bg);
+        color: var(--fg);
+        opacity: 0;
+        transition: opacity 300ms;
+      }
+      .card.on {
+        opacity: 1;
+      }
+      .card.stale {
+        opacity: 0.5;
+      }
+      .heart {
+        font-size: 28px;
+        line-height: 1;
+        color: var(--bad);
+        animation: beat var(--period, 1s) ease-out infinite;
+      }
+      .bpm {
+        font-size: 26px;
+        font-variant-numeric: tabular-nums;
+      }
+      @keyframes beat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        15% {
+          transform: scale(1.25);
+        }
+        30% {
+          transform: scale(1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="card" class="card">
+      <span id="heart" class="heart">♥</span><span id="bpm" class="bpm"></span>
+    </div>
+    <script>
+      const card = document.getElementById("card");
+      const heart = document.getElementById("heart");
+      const bpm = document.getElementById("bpm");
+
+      function render(s) {
+        const hr =
+          Number.isInteger(s.heart_rate) && s.heart_rate > 0
+            ? s.heart_rate
+            : null;
+        card.classList.toggle("on", hr !== null);
+        if (hr !== null) {
+          heart.style.setProperty("--period", 60 / hr + "s");
+          bpm.textContent = String(hr);
+        }
+      }
+
+      let requested = 0;
+      let applied = 0;
+
+      async function poll() {
+        const id = ++requested;
+        try {
+          const r = await fetch("state.json", { cache: "no-store" });
+          if (!r.ok) throw new Error(r.status);
+          const s = await r.json();
+          if (id < applied) return;
+          applied = id;
+          render(s);
+        } catch (e) {
+          card.classList.remove("on");
+        }
+      }
+
+      poll();
+      setInterval(poll, 1000);
+    </script>
+  </body>
+</html>
