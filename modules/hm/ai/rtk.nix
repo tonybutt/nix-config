@@ -40,13 +40,35 @@ in
       file.".claude/CLAUDE.md".text = "@RTK.md";
     };
 
+    # claude-settings unions arrays, so hooks pinned to old rtk store paths
+    # would linger forever; drop them before the merge
+    home.activation.rtk-prune-hooks =
+      lib.hm.dag.entryBetween [ "claude-settings" ] [ "writeBoundary" ]
+        ''
+          SETTINGS="$HOME/.claude/settings.json"
+          if [ -f "$SETTINGS" ]; then
+            ${lib.getExe pkgs.jq} '
+              if (.hooks.PreToolUse | type) == "array" then
+                .hooks.PreToolUse |= (
+                  map(.hooks |= map(select((.command // "")
+                    | test("^/nix/store/[^/]+-rtk-[^/]+/bin/rtk hook claude$") | not)))
+                  | map(select(.hooks | length > 0))
+                )
+              else . end
+            ' "$SETTINGS" > "$SETTINGS.tmp"
+            mv "$SETTINGS.tmp" "$SETTINGS"
+          fi
+        '';
+
     modules.ai.claude-settings.hooks.PreToolUse = [
       {
         matcher = "Bash";
         hooks = [
           {
             type = "command";
-            command = "${rtk} hook claude";
+            # Stable profile path: a store path breaks running sessions once
+            # an rtk update gets garbage-collected
+            command = "${config.home.profileDirectory}/bin/rtk hook claude";
           }
         ];
       }
