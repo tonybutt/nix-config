@@ -45,12 +45,15 @@ in
             render_power = 3;
           };
 
+          # The red Kaiju wallpaper bled through transparent windows; a
+          # darker, wider blur keeps text readable.
           blur = {
             enabled = true;
-            size = 6;
-            passes = 3;
+            size = 10;
+            passes = 4;
             special = false;
-            brightness = 0.80;
+            brightness = 0.60;
+            vibrancy = 0.20;
             contrast = 0.90;
             new_optimizations = true;
             ignore_opacity = true;

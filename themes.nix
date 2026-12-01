@@ -1,5 +1,10 @@
 { pkgs }:
 {
+  kaiju-no-8 = {
+    scheme = ./modules/stylix/assets/themes/kaiju_no_8.yaml;
+    wallpaper = ./modules/stylix/assets/walls/kaiju-no-8.png;
+    polarity = "dark";
+  };
   final-fantasy = {
     scheme = ./modules/stylix/assets/themes/final_fantasy.yaml;
     wallpaper = ./modules/stylix/assets/walls/FF.png;

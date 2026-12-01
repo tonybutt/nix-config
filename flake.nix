@@ -201,11 +201,11 @@
                 nixos-hardware.nixosModules.dell-precision-3490-intel
                 nixos-hardware.nixosModules.common-gpu-intel
               ];
-              theme = "pokemon-starters";
+              theme = "kaiju-no-8";
             };
             atlas = {
               hardwareModules = [ nixos-hardware.nixosModules.framework-16-7040-amd ];
-              theme = "pokemon-starters";
+              theme = "kaiju-no-8";
             };
             mantra = {
               hardwareModules = [
@@ -215,11 +215,11 @@
                 nixos-hardware.nixosModules.common-pc
                 nixos-hardware.nixosModules.common-pc-ssd
               ];
-              theme = "pokemon-starters";
+              theme = "kaiju-no-8";
             };
             lapnix = {
               hardwareModules = [ nixos-hardware.nixosModules.framework-13-7040-amd ];
-              theme = "pokemon-starters";
+              theme = "kaiju-no-8";
             };
           };
           mkSystem =
@@ -291,10 +291,10 @@
           themes = import ./themes.nix { inherit pkgs; };
 
           hostDefaults = {
-            tiberius = "pokemon-starters";
-            atlas = "pokemon-starters";
-            lapnix = "pokemon-starters";
-            mantra = "pokemon-starters";
+            tiberius = "kaiju-no-8";
+            atlas = "kaiju-no-8";
+            lapnix = "kaiju-no-8";
+            mantra = "kaiju-no-8";
           };
 
           mkHome =

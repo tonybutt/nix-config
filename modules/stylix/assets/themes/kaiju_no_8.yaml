@@ -1,0 +1,21 @@
+scheme: "Kaiju No. 8"
+variant: "dark"
+author: "Anthony Butt (sampled from the Kaiju No. 8 wallpaper)"
+# Backgrounds: the kaiju's near-black hide. Foregrounds: pale cyan glow.
+# Accents: blood-red backdrop, cyan veins, blue dorsal spikes, bone tan.
+base00: "090D0F" # Hide Black     - background
+base01: "11181A" # Scale Shadow   - status bars, gutters
+base02: "1C2B2B" # Vein Dark      - selection
+base03: "4A5C5A" # Ash Moss       - comments, inactive borders
+base04: "7F9C97" # Faded Glow     - muted UI text
+base05: "C6E4DF" # Mist Cyan      - default foreground
+base06: "E2FBF8" # Core Glow      - bright foreground
+base07: "F4FFFD" # White Hot      - brightest foreground
+base08: "FF3B30" # Kaiju Red      - errors, danger
+base09: "E8673A" # Ember          - numbers, warnings
+base0A: "D4BF72" # Bone           - classes, search highlight
+base0B: "5FCB8A" # Bile Green     - strings, success
+base0C: "9EEFEA" # Spark Cyan     - support, info, links
+base0D: "36D3CC" # Vein Cyan      - primary accent
+base0E: "4A8FD9" # Spike Blue     - keywords, secondary accent
+base0F: "B23A2B" # Dried Blood    - deprecated, tertiary

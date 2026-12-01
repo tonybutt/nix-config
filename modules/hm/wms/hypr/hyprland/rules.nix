@@ -34,6 +34,15 @@ in
         }
       ];
 
+      # Blur behind the bar so the wallpaper doesn't fight its text.
+      layer_rule = [
+        {
+          match.namespace = "waybar";
+          blur = true;
+          ignore_alpha = 0.1;
+        }
+      ];
+
       # Omarchy window rules + personal rules; later rules win
       window_rule = [
         {
