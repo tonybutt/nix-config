@@ -21,6 +21,7 @@ in
     ./obsidian.nix
     ./slack-gov.nix
     ./watchman.nix
+    ./cos.nix
     ../stylix
   ];
   config = {

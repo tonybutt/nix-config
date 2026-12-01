@@ -4,6 +4,7 @@ let
 in
 {
   modules.watchman.enable = true;
+  modules.cos.enable = true;
 
   # Open the Gather webapp when workspace 6 is created with no windows
   # (replaces the deprecated on_created_empty workspace rule)

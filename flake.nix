@@ -62,6 +62,10 @@
         home-manager.follows = "home-manager";
       };
     };
+    cos = {
+      url = "git+ssh://git@code.grail.tiberius.com/abutt/cos?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     superpowers = {
       url = "github:obra/superpowers";
       flake = false;
