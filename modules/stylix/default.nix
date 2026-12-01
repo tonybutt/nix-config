@@ -61,6 +61,10 @@ in
       # even with rofi disabled.
       targets.rofi.enable = false;
       enable = true;
+      # nixos-unstable moved to 27.05 before Stylix master left 26.11. Silence
+      # only that exact pairing so the check returns on its own once Stylix
+      # bumps, or if the versions drift apart some other way.
+      enableReleaseChecks = !(config.stylix.release == "26.11" && lib.trivial.release == "27.05");
       fonts =
         let
           font = {
