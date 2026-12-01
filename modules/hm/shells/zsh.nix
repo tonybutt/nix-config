@@ -273,5 +273,9 @@ in
       };
     };
 
+    home.activation.clearZshCompdump = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      run ${lib.getExe' pkgs.findutils "find"} ${lib.escapeShellArg config.programs.zsh.dotDir} -maxdepth 1 -type f -name '.zcompdump*' -delete
+    '';
+
   };
 }
