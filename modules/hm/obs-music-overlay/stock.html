@@ -20,13 +20,14 @@
       body {
         box-sizing: border-box;
         width: 240px;
-        height: 70px;
         padding: 8px;
       }
       .card {
-        display: inline-flex;
+        display: inline-grid;
+        grid-template-columns: auto auto auto;
         align-items: baseline;
-        gap: 8px;
+        column-gap: 8px;
+        row-gap: 2px;
         padding: 8px 16px;
         border-radius: 24px;
         background: var(--bg);
@@ -42,7 +43,7 @@
         font-weight: 600;
       }
       .price {
-        font-size: 22px;
+        font-size: 20px;
         font-variant-numeric: tabular-nums;
       }
       .chg {
@@ -76,15 +77,10 @@
     </style>
   </head>
   <body>
-    <div id="card" class="card">
-      <span id="sym" class="sym"></span><span id="price" class="price"></span
-      ><span id="chg" class="chg"></span>
-    </div>
+    <div id="card" class="card"></div>
     <script>
       const card = document.getElementById("card");
-      const sym = document.getElementById("sym");
-      const price = document.getElementById("price");
-      const chg = document.getElementById("chg");
+      const rows = new Map();
 
       function set(el, text) {
         if (el.textContent === text) return;
@@ -94,23 +90,51 @@
         el.classList.add("flash");
       }
 
+      function cell(cls) {
+        const el = document.createElement("span");
+        el.classList.add(cls);
+        return el;
+      }
+
+      function rowFor(symbol) {
+        let r = rows.get(symbol);
+        if (!r) {
+          r = { sym: cell("sym"), price: cell("price"), chg: cell("chg") };
+          rows.set(symbol, r);
+        }
+        return r;
+      }
+
       function render(s) {
-        const q = s.stock;
-        const ok =
-          q &&
-          typeof q.symbol === "string" &&
-          Number.isFinite(q.price) &&
-          Number.isFinite(q.change_pct);
-        card.classList.toggle("on", !!ok);
-        if (!ok) return;
-        const pct = Number(q.change_pct.toFixed(2));
-        const dir = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
-        const arrow = dir === "up" ? "▲ +" : dir === "down" ? "▼ " : "▬ ";
-        set(sym, q.symbol);
-        set(price, "$" + q.price.toFixed(2));
-        set(chg, arrow + pct.toFixed(2) + "%");
-        chg.classList.toggle("up", dir === "up");
-        chg.classList.toggle("down", dir === "down");
+        const list = Array.isArray(s.stocks) ? s.stocks : [];
+        const seen = new Set();
+        for (const q of list) {
+          const ok =
+            q &&
+            typeof q.symbol === "string" &&
+            Number.isFinite(q.price) &&
+            Number.isFinite(q.change_pct);
+          if (!ok || seen.has(q.symbol)) continue;
+          seen.add(q.symbol);
+          const r = rowFor(q.symbol);
+          const pct = Number(q.change_pct.toFixed(2));
+          const dir = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
+          const arrow = dir === "up" ? "▲ +" : dir === "down" ? "▼ " : "▬ ";
+          set(r.sym, q.symbol);
+          set(r.price, "$" + q.price.toFixed(2));
+          set(r.chg, arrow + pct.toFixed(2) + "%");
+          r.chg.classList.toggle("up", dir === "up");
+          r.chg.classList.toggle("down", dir === "down");
+          card.append(r.sym, r.price, r.chg);
+        }
+        for (const [symbol, r] of rows) {
+          if (seen.has(symbol)) continue;
+          r.sym.remove();
+          r.price.remove();
+          r.chg.remove();
+          rows.delete(symbol);
+        }
+        card.classList.toggle("on", seen.size > 0);
       }
 
       let requested = 0;

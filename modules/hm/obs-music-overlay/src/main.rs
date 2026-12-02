@@ -32,9 +32,9 @@ struct Args {
     heart_html: Option<PathBuf>,
     #[arg(long)]
     stock_html: Option<PathBuf>,
-    /// Ticker symbol shown on the stock card
-    #[arg(long, default_value = "NVDA")]
-    stock_symbol: String,
+    /// Ticker symbol shown on the stock card; repeat for more rows
+    #[arg(long = "stock-symbol", default_value = "NVDA", value_parser = stock::parse_symbol)]
+    stock_symbols: Vec<String>,
     #[arg(long)]
     steps_html: Option<PathBuf>,
     /// Garmin helper program that prints today's step count; omit to disable
@@ -143,6 +143,7 @@ fn main() -> anyhow::Result<()> {
         Some(path) => path,
         None => share_file("steps.html")?,
     };
+    stock::unique_symbols(&args.stock_symbols).map_err(|e| anyhow::anyhow!(e))?;
     let mut app = server::App {
         art: ArtProxy::new(SPOTIFY_IMAGES.to_owned()),
         jam: jam_store()?,
@@ -153,7 +154,7 @@ fn main() -> anyhow::Result<()> {
         tempo: listen::spawn(&args.pw_record),
         catjam_bpm: args.catjam_bpm,
         heart: ble::spawn(args.heart_device.clone()),
-        stock: stock::spawn(args.stock_symbol.clone(), stock::YAHOO.to_owned()),
+        stocks: stock::Stocks::spawn(&args.stock_symbols, stock::YAHOO),
         steps: match args.garmin_steps.clone() {
             Some(program) => steps::spawn(program),
             None => StepsHandle::fixed(None),
@@ -214,14 +215,20 @@ mod tests {
     #[test]
     fn stock_flags() {
         let a = Args::try_parse_from(["obsctl"]).unwrap();
-        assert_eq!(a.stock_symbol, "NVDA");
-        let a =
-            Args::try_parse_from(["obsctl", "--stock-symbol", "AMD", "--stock-html", "/s.html"])
-                .unwrap();
-        assert_eq!(
-            (a.stock_symbol.as_str(), a.stock_html),
-            ("AMD", Some(PathBuf::from("/s.html")))
-        );
+        assert_eq!(a.stock_symbols, ["NVDA"]);
+        let a = Args::try_parse_from([
+            "obsctl",
+            "--stock-symbol",
+            "NVDA",
+            "--stock-symbol",
+            "VERI",
+            "--stock-html",
+            "/s.html",
+        ])
+        .unwrap();
+        assert_eq!(a.stock_symbols, ["NVDA", "VERI"]);
+        assert_eq!(a.stock_html, Some(PathBuf::from("/s.html")));
+        assert!(Args::try_parse_from(["obsctl", "--stock-symbol", "NV/DA"]).is_err());
     }
 
     #[test]

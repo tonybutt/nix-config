@@ -52,8 +52,8 @@ pub struct MusicState {
     pub catjam: bool,
     /// Heart rate in beats per minute, when known; filled in by the server.
     pub heart_rate: Option<u16>,
-    /// Latest stock quote, when known; filled in by the server.
-    pub stock: Option<Quote>,
+    /// Latest stock quotes in config order; filled in by the server.
+    pub stocks: Vec<Quote>,
     /// Today's step count, when known; filled in by the server.
     pub steps: Option<Steps>,
 }
@@ -70,7 +70,7 @@ impl MusicState {
         bpm: None,
         catjam: false,
         heart_rate: None,
-        stock: None,
+        stocks: Vec::new(),
         steps: None,
     };
 }
@@ -227,7 +227,7 @@ pub fn compute_state(dump: &Value, playback: Option<&str>) -> MusicState {
         bpm: None,
         catjam: false,
         heart_rate: None,
-        stock: None,
+        stocks: Vec::new(),
         steps: None,
     }
 }
@@ -439,7 +439,7 @@ mod tests {
             bpm: None,
             catjam: false,
             heart_rate: None,
-            stock: None,
+            stocks: Vec::new(),
             steps: None,
         }
     }
@@ -564,7 +564,7 @@ mod tests {
     fn serializes_to_documented_json() {
         assert_eq!(
             serde_json::to_value(state(68, Level::Mid, true, false)).unwrap(),
-            json!({"playing": true, "muted": false, "volume": 68, "level": "mid", "track": null, "jam": null, "bpm": null, "catjam": false, "heart_rate": null, "stock": null, "steps": null})
+            json!({"playing": true, "muted": false, "volume": 68, "level": "mid", "track": null, "jam": null, "bpm": null, "catjam": false, "heart_rate": null, "stocks": [], "steps": null})
         );
     }
 

@@ -9,6 +9,10 @@ in
   modules.obsMusicOverlay.heartDevice = "90:F1:57:1B:4A:2C";
   modules.obsMusicOverlay.garminSteps = true;
   modules.obsMusicOverlay.stepGoal = 10000;
+  modules.obsMusicOverlay.stockSymbols = [
+    "NVDA"
+    "VERI"
+  ];
 
   # Open the Gather webapp when workspace 6 is created with no windows
   # (replaces the deprecated on_created_empty workspace rule)

@@ -147,6 +147,63 @@ fn spawn_with(symbol: String, base_url: String, every: Duration, hold: Duration)
     handle
 }
 
+/// Latest quotes for several symbols, in config order.
+#[derive(Debug, Clone, Default)]
+pub struct Stocks(Vec<StockHandle>);
+
+impl Stocks {
+    /// Start one poller per symbol under `base_url`.
+    #[must_use]
+    pub fn spawn(symbols: &[String], base_url: &str) -> Stocks {
+        Stocks(
+            symbols
+                .iter()
+                .map(|s| spawn(s.clone(), base_url.to_owned()))
+                .collect(),
+        )
+    }
+
+    /// Fixed quotes, one per handle (for tests and wiring).
+    #[must_use]
+    pub fn fixed(quotes: Vec<Option<Quote>>) -> Stocks {
+        Stocks(quotes.into_iter().map(StockHandle::fixed).collect())
+    }
+
+    /// Known quotes, in config order.
+    #[must_use]
+    pub fn get(&self) -> Vec<Quote> {
+        self.0.iter().filter_map(StockHandle::get).collect()
+    }
+}
+
+/// Validate a ticker symbol; it is interpolated into the quote URL.
+///
+/// # Errors
+/// When empty, over 15 chars, or containing anything but ASCII alphanumerics and `. - ^ =`.
+pub fn parse_symbol(s: &str) -> Result<String, String> {
+    let ok = (1..=15).contains(&s.len())
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '^' | '='));
+    if ok {
+        Ok(s.to_owned())
+    } else {
+        Err(format!("invalid ticker symbol {s:?}"))
+    }
+}
+
+/// Reject duplicate symbols.
+///
+/// # Errors
+/// Names the first duplicate.
+pub fn unique_symbols(symbols: &[String]) -> Result<(), String> {
+    for (i, s) in symbols.iter().enumerate() {
+        if symbols[..i].contains(s) {
+            return Err(format!("duplicate stock symbol {s}"));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -218,6 +275,46 @@ mod tests {
         assert_eq!(StockHandle::fixed(None).get(), None);
         let q = parse_chart(FIX);
         assert_eq!(StockHandle::fixed(q.clone()).get(), q);
+    }
+
+    fn q(sym: &str) -> Quote {
+        Quote {
+            symbol: sym.into(),
+            price: 1.0,
+            prev_close: 1.0,
+        }
+    }
+
+    #[test]
+    fn stocks_keep_config_order() {
+        let s = Stocks::fixed(vec![Some(q("NVDA")), Some(q("VERI"))]);
+        let syms: Vec<String> = s.get().into_iter().map(|q| q.symbol).collect();
+        assert_eq!(syms, ["NVDA", "VERI"]);
+    }
+    #[test]
+    fn stocks_skip_unknown() {
+        let s = Stocks::fixed(vec![None, Some(q("VERI")), None]);
+        assert_eq!(s.get(), vec![q("VERI")]);
+        assert_eq!(Stocks::fixed(vec![]).get().len(), 0);
+        assert_eq!(Stocks::default().get().len(), 0);
+    }
+    #[test]
+    fn symbol_accepts_tickers() {
+        for s in ["NVDA", "VERI", "BRK-B", "BRK.B", "^GSPC", "EURUSD=X", "7203.T"] {
+            assert_eq!(parse_symbol(s), Ok(s.to_owned()), "{s}");
+        }
+    }
+    #[test]
+    fn symbol_rejects_url_breakers() {
+        for s in ["", " NVDA", "NV/DA", "NVDA?x=1", "NV DA", "a#b", "VERYLONGSYMBOLNAME1"] {
+            assert!(parse_symbol(s).is_err(), "{s:?}");
+        }
+    }
+    #[test]
+    fn symbols_reject_duplicates() {
+        let v = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        assert!(unique_symbols(&v(&["NVDA", "VERI"])).is_ok());
+        assert!(unique_symbols(&v(&["NVDA", "VERI", "NVDA"])).is_err());
     }
 
     /// Serve the fixture for the first `ok_count` requests, then 500s.

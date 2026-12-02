@@ -158,6 +158,8 @@ fn stock_polls_and_renders() {
         "if (id < applied) return;",
         "toFixed(2)",
         "textContent",
+        "s.stocks",
+        "createElement",
         "▲",
         "▼",
         "prefers-reduced-motion",

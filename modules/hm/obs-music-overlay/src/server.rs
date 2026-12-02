@@ -13,7 +13,7 @@ use crate::jam::{JamLink, JamStore};
 use crate::listen::TempoHandle;
 use crate::state::{Level, MusicState};
 use crate::steps::StepsHandle;
-use crate::stock::StockHandle;
+use crate::stock::Stocks;
 use crate::tempo::BpmRange;
 use crate::track::ArtId;
 
@@ -95,8 +95,8 @@ pub struct App {
     pub heart: HeartHandle,
     /// Path of the stock card page, read on every request.
     pub stock_html: PathBuf,
-    /// Latest stock quote.
-    pub stock: StockHandle,
+    /// Latest stock quotes.
+    pub stocks: Stocks,
     /// Path of the steps card page, read on every request.
     pub steps_html: PathBuf,
     /// Latest Garmin step count.
@@ -183,7 +183,7 @@ pub fn route(
             let mut state = read_state();
             state.jam = app.jam_link().map(|link| link.version());
             state.heart_rate = app.heart.get();
-            state.stock = app.stock.get();
+            state.stocks = app.stocks.get();
             state.steps = app.steps.get();
             let bpm = app.tempo.get();
             #[expect(
@@ -276,7 +276,7 @@ mod tests {
         bpm: None,
         catjam: false,
         heart_rate: None,
-        stock: None,
+        stocks: Vec::new(),
         steps: None,
     };
     const PAGE: &[u8] = b"<html>hi</html>";
@@ -300,7 +300,7 @@ mod tests {
             tempo: TempoHandle::fixed(None),
             catjam_bpm: BpmRange::DEFAULT,
             heart: HeartHandle::fixed(None),
-            stock: StockHandle::fixed(None),
+            stocks: Stocks::default(),
             steps: StepsHandle::fixed(None),
         }
     }
@@ -341,27 +341,35 @@ mod tests {
     }
 
     #[test]
-    fn stock_null() {
+    fn stocks_empty() {
         let (_dir, path) = page();
         let reply = route(&Method::Get, "/state.json", || STATE, &path, &mut app());
         let v: Value = serde_json::from_slice(&reply.body).unwrap();
-        assert!(v["stock"].is_null());
+        assert_eq!(v["stocks"].as_array().unwrap().len(), 0);
     }
 
     #[test]
-    fn stock_in_state() {
+    fn stocks_in_state() {
         let (_dir, path) = page();
         let mut app = app();
-        app.stock = StockHandle::fixed(Some(Quote {
-            symbol: "NVDA".to_owned(),
-            price: 150.74,
-            prev_close: 150.49,
-        }));
+        app.stocks = Stocks::fixed(vec![
+            Some(Quote {
+                symbol: "NVDA".to_owned(),
+                price: 150.74,
+                prev_close: 150.49,
+            }),
+            Some(Quote {
+                symbol: "VERI".to_owned(),
+                price: 3.0,
+                prev_close: 3.0,
+            }),
+        ]);
         let reply = route(&Method::Get, "/state.json", || STATE, &path, &mut app);
         let v: Value = serde_json::from_slice(&reply.body).unwrap();
-        assert_eq!(v["stock"]["symbol"], "NVDA");
-        assert_eq!(v["stock"]["price"], 150.74);
-        assert_eq!(v["stock"]["change_pct"], 0.17);
+        assert_eq!(v["stocks"][0]["symbol"], "NVDA");
+        assert_eq!(v["stocks"][0]["price"], 150.74);
+        assert_eq!(v["stocks"][0]["change_pct"], 0.17);
+        assert_eq!(v["stocks"][1]["symbol"], "VERI");
     }
 
     #[test]
@@ -732,7 +740,7 @@ mod tests {
             tempo: TempoHandle::fixed(None),
             catjam_bpm: BpmRange::DEFAULT,
             heart: HeartHandle::fixed(None),
-            stock: StockHandle::fixed(None),
+            stocks: Stocks::default(),
             steps: StepsHandle::fixed(None),
         }
     }

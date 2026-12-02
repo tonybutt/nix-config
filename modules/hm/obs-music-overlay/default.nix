@@ -8,7 +8,7 @@
 # http://127.0.0.1:<port>/heart at 200x70.
 #
 # Stock ticker card: add a third Browser Source with URL
-# http://127.0.0.1:<port>/stock at 240x70.
+# http://127.0.0.1:<port>/stock at 240x100 (about 30px per extra ticker).
 #
 # Garmin steps card: add a fourth Browser Source with URL
 # http://127.0.0.1:<port>/steps at 300x130, enable garminSteps, and run
@@ -127,10 +127,10 @@ in
       default = null;
       description = "Bluetooth MAC of a heart-rate monitor; null disables heart rate";
     };
-    stockSymbol = mkOption {
-      type = types.str;
-      default = "NVDA";
-      description = "Ticker symbol shown on the stock card";
+    stockSymbols = mkOption {
+      type = types.nonEmptyListOf types.str;
+      default = [ "NVDA" ];
+      description = "Ticker symbols shown as rows on the stock card";
     };
     stepGoal = mkOption {
       type = types.nullOr types.ints.positive;
@@ -156,7 +156,9 @@ in
       Service = {
         ExecStart = "${lib.getExe package} --port ${toString cfg.port}${
           lib.optionalString (cfg.heartDevice != null) " --heart-device ${cfg.heartDevice}"
-        } --stock-symbol ${cfg.stockSymbol}${lib.optionalString cfg.garminSteps " --garmin-steps ${helper}/bin/garmin-steps"}";
+        }${
+          lib.concatMapStrings (s: " --stock-symbol ${lib.escapeShellArg s}") cfg.stockSymbols
+        }${lib.optionalString cfg.garminSteps " --garmin-steps ${helper}/bin/garmin-steps"}";
         Environment = lib.optional (cfg.stepGoal != null) "OBSCTL_STEP_GOAL=${toString cfg.stepGoal}";
         Restart = "on-failure";
         RestartSec = 2;
