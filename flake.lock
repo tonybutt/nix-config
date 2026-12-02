@@ -213,11 +213,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796065693,
-        "narHash": "sha256-vmiopr+wAtKIg/BInlh0mjq3HW4QeKekJn3uJKSCnzc=",
+        "lastModified": 1796161221,
+        "narHash": "sha256-R9ypF3/dHE95q07IENPGZweeLeZvrdDpVuPqA97flxM=",
         "ref": "main",
-        "rev": "fdee712e7ef1df4c316e79db0d00edad3160ebf6",
-        "revCount": 64,
+        "rev": "4a4edc3e310f037090689dfd0e971e3c340b6926",
+        "revCount": 68,
         "type": "git",
         "url": "ssh://git@code.grail.tiberius.com/abutt/cos"
       },
