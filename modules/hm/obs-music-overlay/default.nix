@@ -8,7 +8,7 @@
 # http://127.0.0.1:<port>/heart at 200x70.
 #
 # Stock ticker card: add a third Browser Source with URL
-# http://127.0.0.1:<port>/stock at 240x100 (about 30px per extra ticker).
+# http://127.0.0.1:<port>/stock at 300x100 (about 30px per extra ticker).
 #
 # Garmin steps card: add a fourth Browser Source with URL
 # http://127.0.0.1:<port>/steps at 300x130, enable garminSteps, and run

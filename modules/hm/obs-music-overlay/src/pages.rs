@@ -151,6 +151,14 @@ fn stock_transparent_background() {
 }
 
 #[test]
+fn stock_cells_do_not_wrap() {
+    let start = STOCK.find(".card {").unwrap();
+    let rule = &STOCK[start..start + STOCK[start..].find('}').unwrap()];
+    assert!(rule.contains("white-space: nowrap"));
+    assert!(STOCK.contains("width: 300px"));
+}
+
+#[test]
 fn stock_polls_and_renders() {
     for n in [
         r#"fetch("state.json""#,
