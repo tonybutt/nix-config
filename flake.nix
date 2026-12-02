@@ -1,6 +1,7 @@
 {
   description = "My personal flake";
   inputs = {
+    crane.url = "github:ipetkov/crane";
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware/master";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -20,6 +20,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
@@ -37,9 +38,25 @@ let
     flakeIgnore = [ "E501" ];
   } ./helper/garmin_steps.py;
 
-  package = pkgs.rustPlatform.buildRustPackage {
-    pname = "obs-music-overlay";
-    inherit ((lib.importTOML ./Cargo.toml).package) version;
+  craneLib = inputs.crane.mkLib pkgs;
+  pname = "obs-music-overlay";
+  inherit ((lib.importTOML ./Cargo.toml).package) version;
+
+  # Manifest and lockfile only: crane dummifies the sources, so edits to
+  # src or the html pages never rebuild the dependency artifacts
+  cargoArtifacts = craneLib.buildDepsOnly {
+    inherit pname version;
+    src = lib.fileset.toSource {
+      root = ./.;
+      fileset = lib.fileset.unions [
+        ./Cargo.toml
+        ./Cargo.lock
+      ];
+    };
+  };
+
+  package = craneLib.buildPackage {
+    inherit cargoArtifacts pname version;
     src = lib.fileset.toSource {
       root = ./.;
       fileset = lib.fileset.unions [
@@ -55,7 +72,6 @@ let
         ./helper/garmin_steps.py
       ];
     };
-    cargoLock.lockFile = ./Cargo.lock;
     nativeBuildInputs = [
       pkgs.installShellFiles
       pkgs.makeWrapper
@@ -66,35 +82,6 @@ let
       share=$out/share/obs-music-overlay
       mkdir -p $share
       install -m644 index.html jam.html heart.html stock.html steps.html $share/
-
-      substituteInPlace $share/index.html \
-        --replace-fail "@ok@" "#${c.base0B}" \
-        --replace-fail "@warn@" "#${c.base0A}" \
-        --replace-fail "@bad@" "#${c.base08}" \
-        --replace-fail "@fg@" "#${c.base05}" \
-        --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
-
-      substituteInPlace $share/jam.html \
-        --replace-fail "@ok@" "#${c.base0B}" \
-        --replace-fail "@fg@" "#${c.base05}" \
-        --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
-
-      substituteInPlace $share/heart.html \
-        --replace-fail "@bad@" "#${c.base08}" \
-        --replace-fail "@fg@" "#${c.base05}" \
-        --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
-
-      substituteInPlace $share/stock.html \
-        --replace-fail "@ok@" "#${c.base0B}" \
-        --replace-fail "@bad@" "#${c.base08}" \
-        --replace-fail "@fg@" "#${c.base05}" \
-        --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
-
-      substituteInPlace $share/steps.html \
-        --replace-fail "@ok@" "#${c.base0B}" \
-        --replace-fail "@accent@" "#${c.base0D}" \
-        --replace-fail "@fg@" "#${c.base05}" \
-        --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
 
       wrapProgram $out/bin/obsctl \
         --prefix PATH : ${
@@ -112,6 +99,47 @@ let
 
     meta.mainProgram = "obsctl";
   };
+
+  # Themed pages live apart from the binary so a colour change never
+  # recompiles Rust
+  pages = pkgs.runCommand "obs-music-overlay-pages" { } ''
+    mkdir -p $out
+    cp ${./index.html} $out/index.html
+    cp ${./jam.html} $out/jam.html
+    cp ${./heart.html} $out/heart.html
+    cp ${./stock.html} $out/stock.html
+    cp ${./steps.html} $out/steps.html
+    chmod u+w $out/*.html
+
+    substituteInPlace $out/index.html \
+      --replace-fail "@ok@" "#${c.base0B}" \
+      --replace-fail "@warn@" "#${c.base0A}" \
+      --replace-fail "@bad@" "#${c.base08}" \
+      --replace-fail "@fg@" "#${c.base05}" \
+      --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
+
+    substituteInPlace $out/jam.html \
+      --replace-fail "@ok@" "#${c.base0B}" \
+      --replace-fail "@fg@" "#${c.base05}" \
+      --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
+
+    substituteInPlace $out/heart.html \
+      --replace-fail "@bad@" "#${c.base08}" \
+      --replace-fail "@fg@" "#${c.base05}" \
+      --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
+
+    substituteInPlace $out/stock.html \
+      --replace-fail "@ok@" "#${c.base0B}" \
+      --replace-fail "@bad@" "#${c.base08}" \
+      --replace-fail "@fg@" "#${c.base05}" \
+      --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
+
+    substituteInPlace $out/steps.html \
+      --replace-fail "@ok@" "#${c.base0B}" \
+      --replace-fail "@accent@" "#${c.base0D}" \
+      --replace-fail "@fg@" "#${c.base05}" \
+      --replace-fail "@bg@" "rgba(${c."base00-rgb-r"},${c."base00-rgb-g"},${c."base00-rgb-b"},0.8)"
+  '';
 
 in
 {
@@ -154,7 +182,7 @@ in
         PartOf = [ "graphical-session.target" ];
       };
       Service = {
-        ExecStart = "${lib.getExe package} --port ${toString cfg.port}${
+        ExecStart = "${lib.getExe package} --port ${toString cfg.port} --html ${pages}/index.html --jam-html ${pages}/jam.html --heart-html ${pages}/heart.html --stock-html ${pages}/stock.html --steps-html ${pages}/steps.html${
           lib.optionalString (cfg.heartDevice != null) " --heart-device ${cfg.heartDevice}"
         }${
           lib.concatMapStrings (s: " --stock-symbol ${lib.escapeShellArg s}") cfg.stockSymbols
