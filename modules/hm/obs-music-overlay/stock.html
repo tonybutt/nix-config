@@ -89,6 +89,7 @@
         el.classList.remove("flash");
         void el.offsetWidth;
         el.classList.add("flash");
+        el.addEventListener("animationend", () => el.classList.remove("flash"), { once: true });
       }
 
       function cell(cls) {
@@ -109,6 +110,7 @@
       function render(s) {
         const list = Array.isArray(s.stocks) ? s.stocks : [];
         const seen = new Set();
+        const desired = [];
         for (const q of list) {
           const ok =
             q &&
@@ -126,7 +128,7 @@
           set(r.chg, arrow + pct.toFixed(2) + "%");
           r.chg.classList.toggle("up", dir === "up");
           r.chg.classList.toggle("down", dir === "down");
-          card.append(r.sym, r.price, r.chg);
+          desired.push(r.sym, r.price, r.chg);
         }
         for (const [symbol, r] of rows) {
           if (seen.has(symbol)) continue;
@@ -135,6 +137,11 @@
           r.chg.remove();
           rows.delete(symbol);
         }
+        const current = Array.from(card.children);
+        const same =
+          current.length === desired.length &&
+          current.every((el, i) => el === desired[i]);
+        if (!same) card.replaceChildren(...desired);
         card.classList.toggle("on", seen.size > 0);
       }
 

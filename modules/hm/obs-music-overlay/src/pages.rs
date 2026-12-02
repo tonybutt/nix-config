@@ -180,6 +180,13 @@ fn stock_polls_and_renders() {
 }
 
 #[test]
+fn stock_does_not_reappend_each_poll() {
+    assert!(STOCK.contains("animationend"));
+    assert!(!STOCK.contains("card.append(r.sym, r.price, r.chg)"));
+    assert!(STOCK.contains("card.children"));
+}
+
+#[test]
 fn stock_css_uses_tokens_only() {
     let css = style(STOCK);
     let hex = css
