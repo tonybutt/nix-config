@@ -54,6 +54,11 @@ in
           backfill_days = 7;
         };
         people.email_domains = [ "tiberius.com" ];
+        # Grant: DM the cos bot in Slack. You always may; `allow` adds others.
+        grant = {
+          enabled = true;
+          allow = [ ];
+        };
       };
     };
 
