@@ -79,6 +79,7 @@
       notifier-slack-token.owner = "anthony";
       watchman-forgejo-token.owner = "anthony";
       watchman-approver-token.owner = "anthony";
+      zot-api-key.owner = "anthony";
     };
 
     templates."nix-daemon-private-modules.env".content =
