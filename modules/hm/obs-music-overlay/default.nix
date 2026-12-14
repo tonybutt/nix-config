@@ -7,6 +7,10 @@
 # Heart rate card: add a second Browser Source with URL
 # http://127.0.0.1:<port>/heart at 200x70.
 #
+# Brand background: add a Browser Source with URL
+# http://127.0.0.1:<port>/brand at 1920x1080 at the bottom of the scene
+# (full-frame black background with the Grail and Tiberius marks).
+#
 # Stock ticker card: add a third Browser Source with URL
 # http://127.0.0.1:<port>/stock at 300x100 (about 30px per extra ticker).
 #
@@ -67,6 +71,7 @@ let
         ./index.html
         ./jam.html
         ./heart.html
+        ./brand.html
         ./stock.html
         ./steps.html
         ./helper/garmin_steps.py
@@ -81,7 +86,7 @@ let
     postInstall = ''
       share=$out/share/obs-music-overlay
       mkdir -p $share
-      install -m644 index.html jam.html heart.html stock.html steps.html $share/
+      install -m644 index.html jam.html heart.html brand.html stock.html steps.html $share/
 
       wrapProgram $out/bin/obsctl \
         --prefix PATH : ${
@@ -107,6 +112,7 @@ let
     cp ${./index.html} $out/index.html
     cp ${./jam.html} $out/jam.html
     cp ${./heart.html} $out/heart.html
+    cp ${./brand.html} $out/brand.html
     cp ${./stock.html} $out/stock.html
     cp ${./steps.html} $out/steps.html
     chmod u+w $out/*.html
@@ -182,7 +188,7 @@ in
         PartOf = [ "graphical-session.target" ];
       };
       Service = {
-        ExecStart = "${lib.getExe package} --port ${toString cfg.port} --html ${pages}/index.html --jam-html ${pages}/jam.html --heart-html ${pages}/heart.html --stock-html ${pages}/stock.html --steps-html ${pages}/steps.html${
+        ExecStart = "${lib.getExe package} --port ${toString cfg.port} --html ${pages}/index.html --jam-html ${pages}/jam.html --heart-html ${pages}/heart.html --brand-html ${pages}/brand.html --stock-html ${pages}/stock.html --steps-html ${pages}/steps.html${
           lib.optionalString (cfg.heartDevice != null) " --heart-device ${cfg.heartDevice}"
         }${
           lib.concatMapStrings (s: " --stock-symbol ${lib.escapeShellArg s}") cfg.stockSymbols

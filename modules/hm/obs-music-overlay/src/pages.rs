@@ -245,3 +245,37 @@ fn steps_shows_goal() {
         assert!(STEPS.contains(n), "{n}");
     }
 }
+
+const BRAND: &str = include_str!("../brand.html");
+
+#[test]
+fn brand_is_self_contained() {
+    assert!(!BRAND.contains("http://") && !BRAND.contains("https://"));
+    assert!(!BRAND.contains("<script") && !BRAND.contains("innerHTML"));
+    assert!(!BRAND.contains('@'), "brand page takes no stylix tokens");
+}
+
+#[test]
+fn brand_fills_frame_in_black() {
+    let start = BRAND.find("html, body {").unwrap();
+    let rule = &BRAND[start..start + BRAND[start..].find('}').unwrap()];
+    assert!(rule.contains("background: var(--black)"));
+    assert!(rule.contains("overflow: hidden"));
+    assert!(BRAND.contains("--black: #000000;"));
+}
+
+#[test]
+fn brand_uses_tiberius_palette() {
+    for c in ["#ff5f15", "#d9541f", "#005f70", "#c8c8c8"] {
+        assert!(BRAND.contains(c), "{c}");
+    }
+}
+
+#[test]
+fn brand_inlines_both_logos() {
+    assert!(BRAND.contains(r#"viewBox="0 0 2524 393""#));
+    assert!(BRAND.contains(r#"aria-label="Grail""#));
+    assert!(BRAND.contains(r#"viewBox="0 0 184 26""#));
+    assert!(BRAND.contains(r#"aria-label="Tiberius""#));
+    assert!(!BRAND.contains("{fill}") && !BRAND.contains("#FFFFFF"));
+}

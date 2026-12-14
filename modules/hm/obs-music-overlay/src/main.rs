@@ -31,6 +31,8 @@ struct Args {
     #[arg(long)]
     heart_html: Option<PathBuf>,
     #[arg(long)]
+    brand_html: Option<PathBuf>,
+    #[arg(long)]
     stock_html: Option<PathBuf>,
     /// Ticker symbol shown on the stock card; repeat for more rows
     #[arg(long = "stock-symbol", default_value = "NVDA", value_parser = stock::parse_symbol)]
@@ -135,6 +137,10 @@ fn main() -> anyhow::Result<()> {
         Some(path) => path,
         None => share_file("heart.html")?,
     };
+    let brand_html = match args.brand_html {
+        Some(path) => path,
+        None => share_file("brand.html")?,
+    };
     let stock_html = match args.stock_html {
         Some(path) => path,
         None => share_file("stock.html")?,
@@ -149,6 +155,7 @@ fn main() -> anyhow::Result<()> {
         jam: jam_store()?,
         jam_html,
         heart_html,
+        brand_html,
         stock_html,
         steps_html,
         tempo: listen::spawn(&args.pw_record),
@@ -253,6 +260,13 @@ mod tests {
     fn heart_html_flag() {
         let args = Args::try_parse_from(["obsctl", "--heart-html", "/h.html"]).unwrap();
         assert_eq!(args.heart_html, Some(PathBuf::from("/h.html")));
+    }
+
+    #[test]
+    fn brand_html_flag() {
+        assert_eq!(Args::try_parse_from(["obsctl"]).unwrap().brand_html, None);
+        let args = Args::try_parse_from(["obsctl", "--brand-html", "/b.html"]).unwrap();
+        assert_eq!(args.brand_html, Some(PathBuf::from("/b.html")));
     }
 
     #[test]

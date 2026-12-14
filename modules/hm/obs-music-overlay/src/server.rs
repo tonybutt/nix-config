@@ -87,6 +87,8 @@ pub struct App {
     pub jam_html: PathBuf,
     /// Path of the heart rate card page, read on every request.
     pub heart_html: PathBuf,
+    /// Path of the full-frame brand background page, read on every request.
+    pub brand_html: PathBuf,
     /// Latest tempo estimate of the system audio.
     pub tempo: TempoHandle,
     /// Tempo range in which the cat dances.
@@ -165,7 +167,7 @@ pub fn route(
     let art_id = path.strip_prefix("/art/");
     if !matches!(
         path,
-        "/" | "/state.json" | "/jam" | "/jam.svg" | "/heart" | "/stock" | "/steps"
+        "/" | "/state.json" | "/jam" | "/jam.svg" | "/heart" | "/stock" | "/steps" | "/brand"
     ) && art_id.is_none()
     {
         return Reply::error(404, "not found");
@@ -205,6 +207,7 @@ pub fn route(
         },
         "/jam" => page(&app.jam_html),
         "/heart" => page(&app.heart_html),
+        "/brand" => page(&app.brand_html),
         "/stock" => page(&app.stock_html),
         "/steps" => page(&app.steps_html),
         _ => page(html_path),
@@ -295,6 +298,7 @@ mod tests {
             jam: JamStore::new(PathBuf::from("/nonexistent/obs-music-overlay/jam")),
             jam_html: PathBuf::from("/nonexistent/jam.html"),
             heart_html: PathBuf::from("/nonexistent/heart.html"),
+            brand_html: PathBuf::from("/nonexistent/brand.html"),
             stock_html: PathBuf::from("/nonexistent/stock.html"),
             steps_html: PathBuf::from("/nonexistent/steps.html"),
             tempo: TempoHandle::fixed(None),
@@ -338,6 +342,16 @@ mod tests {
         assert_eq!(reply.status, 200);
         assert!(reply.content_type.starts_with("text/html"));
         assert_eq!(reply.body, b"<html>heart</html>");
+    }
+
+    #[test]
+    fn brand_page_served() {
+        let (dir, path) = page();
+        let mut app = app_with("http://127.0.0.1:1/image/", dir.path());
+        let reply = route(&Method::Get, "/brand", || STATE, &path, &mut app);
+        assert_eq!(reply.status, 200);
+        assert!(reply.content_type.starts_with("text/html"));
+        assert_eq!(reply.body, b"<html>brand</html>");
     }
 
     #[test]
@@ -726,6 +740,8 @@ mod tests {
         fs::write(&jam_html, b"<html>jam</html>").unwrap();
         let heart_html = dir.join("heart.html");
         fs::write(&heart_html, b"<html>heart</html>").unwrap();
+        let brand_html = dir.join("brand.html");
+        fs::write(&brand_html, b"<html>brand</html>").unwrap();
         let stock_html = dir.join("stock.html");
         fs::write(&stock_html, b"<html>stock</html>").unwrap();
         let steps_html = dir.join("steps.html");
@@ -735,6 +751,7 @@ mod tests {
             jam: JamStore::new(dir.join("jam")),
             jam_html,
             heart_html,
+            brand_html,
             stock_html,
             steps_html,
             tempo: TempoHandle::fixed(None),
