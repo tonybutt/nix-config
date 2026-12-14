@@ -30,13 +30,14 @@
     hostName = "galahad";
     grub = false;
     laptop = true;
-    # Keys must exist first (`sudo sbctl create-keys` on galahad) or the
-    # bootloader install fails. The installer ISO already built still
-    # installs with plain systemd-boot.
+    # Needs the sbctl keys in /var/lib/sbctl before the first switch
+    # (copied in during install, or `sudo sbctl create-keys`), or the
+    # bootloader install fails. The installer ISO still installs with
+    # plain systemd-boot.
     secureBoot.enable = true;
-    # sops.enable needs this host's age key added to .sops.yaml and the
-    # secrets re-encrypted first. Get the key with:
-    #   nix-shell -p ssh-to-age --run 'cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age'
+    # Host key pre-generated off-machine (age1jphmzu8a...) and copied to
+    # /etc/ssh during install, so sops can decrypt from the first boot.
+    sops.enable = true;
     ssh.enable = true;
   };
 
