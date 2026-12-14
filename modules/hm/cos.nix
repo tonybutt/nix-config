@@ -57,7 +57,10 @@ in
         # Grant: DM the cos bot in Slack. You always may; `allow` adds others.
         grant = {
           enabled = true;
-          allow = [ ];
+          allow = [
+            "Alec Lucas"
+            "Eric Wardner"
+          ];
         };
       };
     };
