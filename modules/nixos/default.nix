@@ -26,6 +26,7 @@ in
     ./ssh
     ./sops
     ./endpoint-verification
+    ./secure-boot.nix
   ];
   options = {
     modules.enable = mkEnableOption "Enable NixOS modules" // {

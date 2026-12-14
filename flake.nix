@@ -23,6 +23,11 @@
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.crane.follows = "crane";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # No nixpkgs follows: hyprland.cachix.org only holds builds against
     # Hyprland's own pin, so following ours compiles Hyprland locally
     hyprland.url = "github:hyprwm/Hyprland";
