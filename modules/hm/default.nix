@@ -2,6 +2,7 @@
   lib,
   config,
   user,
+  privateInputs,
   ...
 }:
 let
@@ -20,10 +21,14 @@ in
     ./ai
     ./obsidian.nix
     ./slack-gov.nix
-    ./watchman.nix
-    ./cos.nix
     ./obs-music-overlay
     ../stylix
+  ]
+  # These import their flake's HM module unconditionally, which would fetch
+  # the git+ssh input even with the module disabled.
+  ++ lib.optionals privateInputs [
+    ./watchman.nix
+    ./cos.nix
   ];
   config = {
     stylix.targets.hyprlock.enable = lib.mkForce false;

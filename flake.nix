@@ -226,6 +226,10 @@
               hardwareModules = [ nixos-hardware.nixosModules.framework-13-7040-amd ];
               theme = "kaiju-no-8";
             };
+            galahad = {
+              hardwareModules = [ nixos-hardware.nixosModules.framework-intel-core-ultra-series3 ];
+              theme = "kaiju-no-8";
+            };
           };
           mkSystem =
             hostname:
@@ -300,7 +304,15 @@
             atlas = "kaiju-no-8";
             lapnix = "kaiju-no-8";
             mantra = "kaiju-no-8";
+            galahad = "kaiju-no-8";
           };
+
+          # Hosts whose user SSH key is not yet on GitHub and Forgejo, so they
+          # cannot fetch the git+ssh inputs (cos, watchman, superlite,
+          # team-claude-skills, standards). Their home config never references
+          # those inputs, and Nix fetches inputs lazily. Remove a host once its
+          # key is registered.
+          noPrivateInputs = [ "galahad" ];
 
           mkHome =
             hostname: themeName:
@@ -311,6 +323,7 @@
               inherit pkgs;
               extraSpecialArgs = {
                 inherit inputs user;
+                privateInputs = !(builtins.elem hostname noPrivateInputs);
               };
               modules = [
                 {

@@ -1,6 +1,7 @@
 {
   pkgs,
   inputs,
+  privateInputs,
   ...
 }:
 let
@@ -36,9 +37,10 @@ in
   # this itself.
   home.pointerCursor.enable = true;
   modules = {
-    ai.team-skills.enable = true;
-    ai.coding-standards.enable = true;
-    ai.superlite.enable = true;
+    # These pull git+ssh inputs
+    ai.team-skills.enable = privateInputs;
+    ai.coding-standards.enable = privateInputs;
+    ai.superlite.enable = privateInputs;
     ai.mattpocock-skills.enable = true;
     ai.security-audit.enable = true;
     ai.gitnexus.enable = true;
