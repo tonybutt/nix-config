@@ -395,6 +395,14 @@
             path = deployPkgs.x86_64-linux.deploy-rs.lib.activate.nixos self.nixosConfigurations.lapnix;
           };
         };
+        galahad = {
+          hostname = "galahad";
+          profiles.system = {
+            user = "root";
+            sshUser = user.username;
+            path = deployPkgs.x86_64-linux.deploy-rs.lib.activate.nixos self.nixosConfigurations.galahad;
+          };
+        };
         kiosk = {
           hostname = "kiosk.local";
           profiles.system = {
