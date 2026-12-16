@@ -20,6 +20,15 @@ let
       git
       disko
       nh
+      btrfs-progs
+      cryptsetup
+      util-linux
+      coreutils
+      systemd
+      gnugrep
+      gawk
+      findutils
+      nix
     ];
     text = (
       builtins.replaceStrings [ "__USER__" "__HOSTNAME__" "__DRIVE__" ] [ user.username hostname drive ] (

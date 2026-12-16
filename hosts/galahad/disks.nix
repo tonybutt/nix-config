@@ -26,6 +26,8 @@
               content = {
                 type = "luks";
                 name = "crypted";
+                # Written by run-install so disko does not prompt
+                passwordFile = "/tmp/secret.key";
                 settings = {
                   allowDiscards = true;
                 };

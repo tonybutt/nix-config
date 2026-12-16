@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   ...
 }:
@@ -10,11 +11,10 @@
     ../../modules/nixos
   ];
 
-  # Hibernation support — after install, get offset with:
-  # sudo btrfs inspect-internal map-swapfile -r /.swapvol/swapfile
-  # then uncomment the resume_offset kernel param below with that value.
+  # Hibernation support. run-install writes ./resume-offset (the swapfile
+  # offset from `btrfs inspect-internal map-swapfile`); it must be committed.
   boot.resumeDevice = "/dev/mapper/crypted";
-  # boot.kernelParams = [ "resume_offset=0" ];
+  boot.kernelParams = lib.optional (builtins.pathExists ./resume-offset) "resume_offset=${lib.fileContents ./resume-offset}";
 
   # Unlock the LUKS root with an enrolled FIDO2 key (systemd-cryptenroll),
   # falling back to the passphrase prompt when no key answers within 15 s.
@@ -30,13 +30,12 @@
     hostName = "galahad";
     grub = false;
     laptop = true;
-    # Needs the sbctl keys in /var/lib/sbctl before the first switch
-    # (copied in during install, or `sudo sbctl create-keys`), or the
-    # bootloader install fails. The installer ISO still installs with
-    # plain systemd-boot.
+    # Needs the sbctl keys in /var/lib/sbctl or the bootloader install
+    # fails. run-install copies them from the NIXKEYS stick (<host>/sbctl/)
+    # and aborts early if they are missing.
     secureBoot.enable = true;
     # Host key pre-generated off-machine (age1jphmzu8a...) and copied to
-    # /etc/ssh during install, so sops can decrypt from the first boot.
+    # /etc/ssh by run-install (NIXKEYS stick), so sops can decrypt from the first boot.
     sops.enable = true;
     ssh.enable = true;
   };
