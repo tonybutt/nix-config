@@ -38,6 +38,8 @@
     # /etc/ssh by run-install (NIXKEYS stick), so sops can decrypt from the first boot.
     sops.enable = true;
     ssh.enable = true;
+    # Password + YubiKey touch for all PAM logins (see modules/nixos/u2f.nix).
+    u2f.enable = true;
   };
 
   fonts.packages = [

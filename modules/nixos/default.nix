@@ -27,6 +27,7 @@ in
     ./sops
     ./endpoint-verification
     ./secure-boot.nix
+    ./u2f.nix
   ];
   options = {
     modules.enable = mkEnableOption "Enable NixOS modules" // {
