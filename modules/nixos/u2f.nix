@@ -37,6 +37,10 @@ in
       control = "required";
       settings = {
         cue = true;
+        # hyprlock only displays PAM info messages containing "Place your finger"
+        # (meant for pam_fprintd) and only logs the default "Please touch the
+        # device.", so this wording makes the touch prompt show on the lock screen.
+        cue_prompt = "Place your finger on the YubiKey";
         origin = "pam://anthony";
         appid = "pam://anthony";
         authfile = pkgs.writeText "u2f-keys" (

@@ -47,7 +47,8 @@ in
             fail_color = "rgb(${colors.base08})";
 
             font_family = "JetBrainsMono Nerd Font";
-            placeholder_text = "Enter Password";
+            # Current PAM prompt: the YubiKey touch cue, then "Password:"
+            placeholder_text = "<i>$PAMPROMPT</i>";
             fail_text = "<i>$FAIL ($ATTEMPTS)</i>";
 
             fade_on_empty = false;
