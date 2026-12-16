@@ -26,8 +26,9 @@ in
           # command = "${session}";
           # user = "${user.username}";
           # };
+          # matrix is accepted though tuigreet 0.11 --help only lists doom/none (see --matrix-* flags)
           default_session = {
-            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --time --remember --remember-user-session --cmd ${session}";
+            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --time --remember --remember-user-session --background matrix --cmd ${session}";
             user = "greeter";
           };
         };
