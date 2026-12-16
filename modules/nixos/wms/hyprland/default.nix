@@ -27,7 +27,7 @@ in
           # user = "${user.username}";
           # };
           default_session = {
-            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --time --remember --remember-user-session -cmd ${session}";
+            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --time --remember --remember-user-session --cmd ${session}";
             user = "greeter";
           };
         };
