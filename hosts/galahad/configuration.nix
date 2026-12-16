@@ -6,7 +6,7 @@
 {
   imports = [
     # Generated automatically during install (uncommented by run-install)
-    # ./hardware-configuration.nix
+    ./hardware-configuration.nix
     ./disks.nix
     ../../modules/nixos
   ];
