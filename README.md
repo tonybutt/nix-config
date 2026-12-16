@@ -179,6 +179,87 @@ HOSTNAME=YOUR_CHOSEN_HOSTNAME nix run nixpkgs#nixos-generators -- --format iso -
 sudo dd if=path_to_generated_iso of=/dev/sdX bs=4M status=progress conv=fdatasync
 ```
 
+### Keys stick (NIXKEYS)
+
+`run-install` copies each host's pre-generated secrets from a USB stick labelled
+`NIXKEYS`, so sops can decrypt and lanzaboote can sign from the first boot:
+
+```
+NIXKEYS/
+  <host>/ssh_host_ed25519_key       # SSH host key = the host's sops age identity
+  <host>/ssh_host_ed25519_key.pub
+  <host>/sbctl/                     # Secure Boot PKI: GUID + keys/{PK,KEK,db}/*
+```
+
+Every host gets its own keys. Anything missing is skipped, but a host with
+`secureBoot.enable = true` aborts early without its `sbctl/` folder.
+
+The stick holds every host's private keys, so it is built like the backup drive
+in [drduh's YubiKey Guide](https://github.com/drduh/YubiKey-Guide#backup-keys):
+an encrypted (LUKS) partition for secrets plus a small plain partition for
+public keys, made on an offline machine, with at least two copies kept in
+separate places.
+
+#### Generate keys offline
+
+Boot an offline live system, e.g. drduh's NixOS image (networking is disabled):
+
+```sh
+nix build github:drduh/YubiKey-Guide?dir=nix#nixosConfigurations.yubikeyLive.x86_64-linux.config.system.build.isoImage
+```
+
+Generate a passphrase for the LUKS volume (drduh's method: uppercase letters and
+digits without look-alike characters, in groups of four, easy to write down).
+Keep it on paper, stored apart from the sticks:
+
+```sh
+LC_ALL=C tr -dc "A-Z3-9" < /dev/urandom | tr -d "IOUS5" | head -c ${PASS_LENGTH:-24} | fold -w ${PASS_GROUPSIZE:-4} | paste -sd ${PASS_DELIMITER:--} -
+```
+
+Create the host keys (replace `<host>`):
+
+```sh
+mkdir -p keys/<host>
+ssh-keygen -t ed25519 -N "" -C "root@<host>" -f keys/<host>/ssh_host_ed25519_key
+sudo sbctl create-keys && sudo cp -r /var/lib/sbctl keys/<host>/sbctl
+nix-shell -p ssh-to-age --run 'ssh-to-age < keys/<host>/ssh_host_ed25519_key.pub'
+```
+
+Add the printed age key to `.sops.yaml`, then re-encrypt the secrets for it on a
+machine that can already decrypt them:
+
+```sh
+sops updatekeys secrets/secrets.yaml
+```
+
+#### Prepare the stick
+
+Check the device with `lsblk` first: this wipes `/dev/sdX`.
+
+```sh
+sudo dd if=/dev/zero of=/dev/sdX bs=4M count=1
+# fdisk: g (GPT), n +64M (secrets), n +20M (public), w
+sudo fdisk /dev/sdX
+
+printf '%s' "$LUKS_PASS" | sudo cryptsetup -q luksFormat --label NIXKEYS-LUKS /dev/sdX1
+printf '%s' "$LUKS_PASS" | sudo cryptsetup -q luksOpen /dev/sdX1 nixkeys
+sudo mkfs.ext2 -L NIXKEYS /dev/mapper/nixkeys
+sudo mount /dev/mapper/nixkeys /mnt
+sudo cp -a keys/. /mnt/
+sudo umount /mnt && sudo cryptsetup luksClose nixkeys
+
+sudo mkfs.ext2 -L NIXKEYS-PUB /dev/sdX2
+sudo mount /dev/sdX2 /mnt
+(cd keys && sudo cp --parents */ssh_host_ed25519_key.pub /mnt/)
+sudo chmod -R a-w /mnt/* && sudo umount /mnt
+```
+
+Repeat for a second stick, and wipe `keys/` when done (it lives in RAM on the
+live system).
+
+The LUKS partition is labelled `NIXKEYS-LUKS`; the filesystem inside it is
+`NIXKEYS`, which is what `run-install` looks for once the stick is unlocked.
+
 ### Install
 
 Boot from ISO, then:
@@ -187,6 +268,13 @@ connect to wifi if not on ethernet:
 
 ```sh
 sudo nmcli device wifi connect "YourSSID" password "YourPassword"
+```
+
+If the host has keys on an encrypted NIXKEYS stick, unlock it first so
+`run-install` can find it:
+
+```sh
+sudo cryptsetup open /dev/disk/by-label/NIXKEYS-LUKS nixkeys
 ```
 
 ```sh
