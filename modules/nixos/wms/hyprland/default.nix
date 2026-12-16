@@ -10,6 +10,9 @@ let
   cfg = config.modules.hyprland;
   tuigreet = lib.getExe pkgs.tuigreet;
   session = "start-hyprland";
+  # Matrix rain in theme colors: head = foreground, trail = accent, tail = muted
+  stylixColors = config.lib.stylix.colors.withHashtag;
+  matrixColors = "${stylixColors.base05},${stylixColors.base0D},${stylixColors.base03}";
 in
 {
   options = {
@@ -28,7 +31,7 @@ in
           # };
           # matrix is accepted though tuigreet 0.11 --help only lists doom/none (see --matrix-* flags)
           default_session = {
-            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --time --remember --remember-user-session --background matrix --cmd ${session}";
+            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --time --remember --remember-user-session --background matrix --matrix-colors '${matrixColors}' --cmd ${session}";
             user = "greeter";
           };
         };
