@@ -47,11 +47,14 @@ in
             fail_color = "rgb(${colors.base08})";
 
             font_family = "JetBrainsMono Nerd Font";
-            # Current PAM prompt: the YubiKey touch cue, then "Password:"
-            placeholder_text = "<i>$PAMPROMPT</i>";
+            # Empty placeholder: the PAM prompt is shown by the label above the
+            # field instead. fade_on_empty with fade_timeout = 0 keeps the field
+            # hidden until the user types.
+            placeholder_text = "";
             fail_text = "<i>$FAIL ($ATTEMPTS)</i>";
 
-            fade_on_empty = false;
+            fade_on_empty = true;
+            fade_timeout = 0;
             shadow_passes = 0;
           }
         ];
@@ -76,6 +79,23 @@ in
             font_size = 24;
             font_family = "JetBrainsMono Nerd Font";
             position = "0, 100";
+            halign = "center";
+            valign = "center";
+          }
+          # PAM prompt, placed below the input field. Maps the PAM
+          # conversation step to a message:
+          # pam_u2f's cue ("Place your finger on the YubiKey") shows the
+          # touch message, and the "Password:" prompt shows the password
+          # message. hyprlock substitutes $PAMPROMPT before the shell runs.
+          # The 250 ms update is needed because hyprlock does not force a
+          # redraw when pam_u2f's info message sets the prompt.
+          {
+            monitor = "";
+            text = ''cmd[update:250] case '$PAMPROMPT' in *YubiKey*) echo "Touch your YubiKey" ;; Password*) echo "Enter your password" ;; esac'';
+            color = "rgb(${colors.base04})";
+            font_size = 24;
+            font_family = "JetBrainsMono Nerd Font";
+            position = "0, -90";
             halign = "center";
             valign = "center";
           }
