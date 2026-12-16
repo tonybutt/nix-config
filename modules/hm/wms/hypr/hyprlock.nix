@@ -92,7 +92,7 @@ in
           {
             monitor = "";
             text = ''cmd[update:250] case '$PAMPROMPT' in *YubiKey*) echo "Touch your YubiKey" ;; Password*) echo "Enter your password" ;; esac'';
-            color = "rgb(${colors.base04})";
+            color = "rgb(${colors.base0D})";
             font_size = 24;
             font_family = "JetBrainsMono Nerd Font";
             position = "0, -90";
